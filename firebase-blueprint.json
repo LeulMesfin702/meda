@@ -1,0 +1,216 @@
+{
+  "entities": {
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "Atomic 2-hour kick-off reservation lock preventing double-booking on the Touchline soccer field.",
+      "type": "object",
+      "properties": {
+        "pitchId": {
+          "type": "string",
+          "description": "Identifier of the single Touchline soccer field.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Match date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "hour": {
+          "type": "integer",
+          "description": "Start hour of the 2-hour kick-off block (6, 8, 10, 12, 14, 16, 18, 20)."
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Parent booking document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID who owns the lock.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["locked"],
+          "description": "Lock state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of lock creation."
+        }
+      },
+      "required": ["pitchId", "date", "hour", "bookingId", "ownerId", "status", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Confirmed single 2-hour (4,000 Birr) or monthly 4-week (16,000 Birr) soccer field reservation backed by verified Chapa payment.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "pitchId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pitchName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "pitchFormat": {
+          "type": "string",
+          "enum": ["7v7", "11v11"]
+        },
+        "planType": {
+          "type": "string",
+          "enum": ["single_2hr", "monthly_pass"]
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "sessionDates": {
+          "type": "array",
+          "description": "1 date for a single 2-hr booking or 4 weekly dates for a monthly pass."
+        },
+        "startHour": {
+          "type": "integer"
+        },
+        "durationHours": {
+          "type": "integer"
+        },
+        "slotLockIds": {
+          "type": "array",
+          "description": "1 or 4 slotLock document IDs locked for this booking."
+        },
+        "addOns": {
+          "type": "array",
+          "description": "Selected match equipment add-on labels."
+        },
+        "squadSize": {
+          "type": "integer",
+          "description": "Number of players splitting the match cost."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["chapa"]
+        },
+        "paymentRef": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cardLast4": {
+          "type": "string",
+          "maxLength": 4
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "subtotalAmount": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "amountPaid": {
+          "type": "number"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "deposit_paid", "cancelled"]
+        },
+        "bookingCode": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^TL-[A-Z0-9]{6}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userName",
+        "userEmail",
+        "pitchId",
+        "pitchName",
+        "pitchFormat",
+        "planType",
+        "date",
+        "sessionDates",
+        "startHour",
+        "durationHours",
+        "slotLockIds",
+        "addOns",
+        "squadSize",
+        "paymentMethod",
+        "paymentRef",
+        "cardLast4",
+        "promoCode",
+        "subtotalAmount",
+        "discountAmount",
+        "totalAmount",
+        "amountPaid",
+        "paymentStatus",
+        "bookingCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/slotLocks/{lockId}": {
+      "schema": {
+        "$ref": "#/entities/SlotLock"
+      },
+      "description": "Non-PII atomic 2-hour slot locks keyed by pitchId__date__hour."
+    },
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/Booking"
+      },
+      "description": "Private user bookings in Birr backed by verified Chapa payment references."
+    }
+  }
+}

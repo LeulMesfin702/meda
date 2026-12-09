@@ -1,0 +1,6 @@
+{
+  "name": "Touchline",
+  "description": "Curated soccer pitch reservations with live kick-off availability, squad split-pay, and instant digital match passes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
